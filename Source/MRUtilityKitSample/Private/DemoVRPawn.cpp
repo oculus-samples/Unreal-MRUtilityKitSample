@@ -13,6 +13,7 @@ LICENSE file in the root directory of this source tree.
 #include "Kismet/KismetMathLibrary.h"
 #include "IXRTrackingSystem.h"
 #include "IHeadMountedDisplay.h"
+#include "Kismet/GameplayStatics.h"
 
 static const FVector DefaultActorScale(0.1f);
 
@@ -162,7 +163,17 @@ void ADemoVRPawn::PlaceMenu()
 {
 	if (!Menu)
 	{
-		return;
+		static const TCHAR* MenuClassPath = TEXT("/Game/Common/Blueprints/BP_Menu.BP_Menu_C");
+		const TSubclassOf<AActor> MenuClass = TSoftClassPtr<AActor>(FSoftObjectPath(MenuClassPath)).LoadSynchronous();
+		if (!MenuClass)
+		{
+			return;
+		}
+		Menu = UGameplayStatics::GetActorOfClass(GetWorld(), MenuClass);
+		if (!Menu)
+		{
+			return;
+		}
 	}
 
 	FQuat DeviceRotation;
